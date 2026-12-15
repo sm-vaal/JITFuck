@@ -1,0 +1,3 @@
+/home/sergio/misc/jitfuck/build/CMakeFiles/jitfuck.dir
+/home/sergio/misc/jitfuck/build/CMakeFiles/edit_cache.dir
+/home/sergio/misc/jitfuck/build/CMakeFiles/rebuild_cache.dir
