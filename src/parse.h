@@ -12,4 +12,6 @@ size_t uncomment_compact_lookup_scalar(const size_t n, const char* restrict char
 
 void uncomment_tbl4_simd(const size_t n, const char* restrict chars, char* restrict no_cmnt);
 
+void uncomment_tbl4_simd_unroll(const size_t n, const char* restrict chars, char* restrict no_cmnt);
+
 #endif

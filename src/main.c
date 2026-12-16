@@ -26,7 +26,8 @@ int main(void) {
     // uncomment_compact_lookup_scalar(file.len, file.ptr, parsed);
     // uncomment_naive_scalar(file.len, file.ptr, parsed);
     
-    uncomment_tbl4_simd(file.len, file.ptr, parsed);
+    // uncomment_tbl4_simd(file.len, file.ptr, parsed);
+    uncomment_tbl4_simd_unroll(file.len, file.ptr, parsed);
 
     // end benchmark
     

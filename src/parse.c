@@ -102,3 +102,49 @@ void uncomment_tbl4_simd(const size_t n, const char* restrict chars, char* restr
         no_cmnt[i] = (idx < 64) ? lut[idx] : 0;
     }
 }
+
+
+void uncomment_tbl4_simd_unroll(const size_t n, const char* restrict chars, char* restrict no_cmnt) {
+    // same code, but unrolled manually
+    const uint8x16_t offset = vdupq_n_u8('+'); 
+
+    // actual lookup table
+    uint8_t lut[64] = {
+        ['+' - '+'] = '+', ['-' - '+'] = '-', ['<' - '+'] = '<', ['>' - '+'] = '>', 
+        ['.' - '+'] = '.', [',' - '+'] = ',', ['[' - '+'] = '[', [']' - '+'] = ']' 
+    };
+
+    const uint8x16x4_t lut_regs = vld1q_u8_x4(lut);
+    
+    size_t i = 0;
+    for (; i + 64 <= n ; i += (sizeof(uint8x16_t) * 4)) {
+
+        uint8x16_t chunk1 = vld1q_u8(&chars[i]);
+        uint8x16_t chunk2 = vld1q_u8(&chars[i + sizeof(uint8x16_t)]);
+        uint8x16_t chunk3 = vld1q_u8(&chars[i + (sizeof(uint8x16_t) * 2)]);
+        uint8x16_t chunk4 = vld1q_u8(&chars[i + (sizeof(uint8x16_t) * 3)]); 
+
+
+        uint8x16_t base1 = vsubq_u8(chunk1, offset);
+        uint8x16_t base2 = vsubq_u8(chunk2, offset);
+        uint8x16_t base3 = vsubq_u8(chunk3, offset);
+        uint8x16_t base4 = vsubq_u8(chunk4, offset);
+
+        uint8x16_t lookups1 = vqtbl4q_u8(lut_regs, base1);
+        uint8x16_t lookups2 = vqtbl4q_u8(lut_regs, base2);
+        uint8x16_t lookups3 = vqtbl4q_u8(lut_regs, base3);
+        uint8x16_t lookups4 = vqtbl4q_u8(lut_regs, base4);
+
+        vst1q_u8(&no_cmnt[i], lookups1);
+        vst1q_u8(&no_cmnt[i + sizeof(uint8x16_t)], lookups2);
+        vst1q_u8(&no_cmnt[i + (sizeof(uint8x16_t) * 2)], lookups3);
+        vst1q_u8(&no_cmnt[i + (sizeof(uint8x16_t) * 3)], lookups4);
+    }
+
+    // Scalar tail for remaining bytes. 
+    // Could be faster but it's at most 15 ops so no biggie
+    for (; i < n; ++i) {
+        uint8_t idx = chars[i] - (uint8_t)'+';
+        no_cmnt[i] = (idx < 64) ? lut[idx] : 0;
+    }
+}
