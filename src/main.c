@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include "parse.h"
+#include "intermediate.h"
 
 typedef struct {
     void* ptr;
@@ -18,18 +19,22 @@ int main(void) {
         return 1;
     }
 
-    uint8_t* parsed = malloc(file.len);
+    uint8_t* parsed = malloc(file.len); // baseline: 27ms without anything, 0.2 user, 25 sys
 
 
-    // begin benchmark
+    // This should remove comments and compact, for the IR loop afterwards.
+    // The fastest approach was kept, using simd for everything.
 
-    // uncomment_compact_lookup_scalar(file.len, file.ptr, parsed);
-    // uncomment_naive_scalar(file.len, file.ptr, parsed);
-    
-    // uncomment_tbl4_simd(file.len, file.ptr, parsed);
-    uncomment_tbl4_simd_unroll(file.len, file.ptr, parsed);
+    // uncomment_compact_lookup_scalar(file.len, file.ptr, parsed); // 75ms total, 42 user, 27 sys
+    // uncomment_naive_scalar(file.len, file.ptr, parsed);          // 70ms total, 35 user, 31 sys
+    // uncomment_tbl4_simd(file.len, file.ptr, parsed);             // 35ms total, 4 user, 30 sys
+    uncomment_tbl4_simd_unroll(file.len, file.ptr, parsed);         // 35ms total, lower decimals
+    size_t compact_len = compact_simd(file.len, parsed, file.ptr);  // total 51ms, takes 17ms: 14 user, 3 system (page faults)
 
-    // end benchmark
+    // Next, convert to IR. This includes optimizations
+    ir_op* ir = malloc(compact_len * sizeof(ir_op)); // worst case, as many IR entries as brainfuck ops (no optimization)
+
+
     
 
 }

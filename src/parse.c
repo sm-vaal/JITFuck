@@ -1,4 +1,5 @@
 #include "parse.h"
+#include "compact_lut.h"
 #include <stdlib.h>
 #include <arm_neon.h>
 
@@ -147,4 +148,57 @@ void uncomment_tbl4_simd_unroll(const size_t n, const char* restrict chars, char
         uint8_t idx = chars[i] - (uint8_t)'+';
         no_cmnt[i] = (idx < 64) ? lut[idx] : 0;
     }
+}
+
+size_t compact_simd(const size_t n, const char* restrict src, char* restrict dst) {
+    // bit weights for horizontal addition, lo and hi
+    const uint8x16_t bit_weights = {
+        1, 2, 4, 8, 16, 32, 64, 128,
+        1, 2, 4, 8, 16, 32, 64, 128
+    };
+
+    const uint8x16_t eight = vdupq_n_u8(8);
+
+    size_t out_pos = 0;
+    size_t i = 0;
+
+    for (; i + 16 <= n; i += 16) {
+        uint8x16_t v = vld1q_u8(src + i);
+
+        uint8x16_t nz = vtstq_u8(v, v);
+
+        // mask with powers of 2 and sum each 8-byte half into a single byte
+        uint8x16_t masked = vandq_u8(nz, bit_weights);
+        uint8_t mask_lo = vaddv_u8(vget_low_u8(masked));
+        uint8_t mask_hi = vaddv_u8(vget_high_u8(masked));
+
+        // load shuffle indices from the 4KB LUT
+        uint8x16_t idx_lo = vld1q_u8(compact_lut[mask_lo]);
+        // fhift valid indices 0-7 -> 8-15 so they are set to 0
+        uint8x16_t idx_hi = vaddq_u8(vld1q_u8(compact_lut[mask_hi]), eight);
+
+        // Basically, we have a precomputed table indexed by the "present/not" (nonzero/zero)
+        // of the bytestream, which is itself used to index the bytes as if they were a 
+        // LUT, thus placing them into compact positions.
+        // Took a long time for me to understand honestly, don't expect you to.
+
+        // compact low and high halves independently
+        uint8x16_t res_lo = vqtbl1q_u8(v, idx_lo);
+        uint8x16_t res_hi = vqtbl1q_u8(v, idx_hi);
+
+        vst1q_u8(dst + out_pos, res_lo);
+        out_pos += __builtin_popcount(mask_lo);
+
+        vst1q_u8(dst + out_pos, res_hi);
+        out_pos += __builtin_popcount(mask_hi);
+    }
+
+    // scalar for remaining bytes
+    for (; i < n; ++i) {
+        if (src[i] != 0) {
+            dst[out_pos++] = src[i];
+        }
+    }
+
+    return out_pos;
 }
