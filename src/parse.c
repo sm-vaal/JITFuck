@@ -84,7 +84,7 @@ void uncomment_tbl4_simd(const size_t n, const char* restrict chars, char* restr
     const uint8x16x4_t lut_regs = vld1q_u8_x4(lut);
     
     size_t i = 0;
-    for (; i + 16 < n ; i += sizeof(uint8x16_t)) {
+    for (; i + 16 <= n ; i += sizeof(uint8x16_t)) {
 
         uint8x16_t chunk = vld1q_u8(&chars[i]); // load a chunk
 
