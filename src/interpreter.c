@@ -4,7 +4,8 @@
 
 #define TAPE_SIZE 30000
 
-// This interpreter acts as a correctness baseline to test the IR
+// This interpreter acts as a correctness baseline to test the IR.
+// around 5 seconds to run mandelbrot.
 void run_interpreted(ir_op* ir) {
     int32_t pc = 0;
     int32_t tape_ptr = 0;
@@ -52,6 +53,22 @@ void run_interpreted(ir_op* ir) {
                 putchar((int)tape[tape_ptr]);
                 pc++;
                 break;
+
+        
+            // extras
+            case IR_CLEAR:
+                tape[tape_ptr] = 0;
+                pc++;
+                break;
+
+            case IR_SCAN:
+                while (tape[tape_ptr] != 0) tape_ptr += next.imm;
+                pc++;
+                break;
+            
+            default:
+                printf("UNKNOWN IR OP AT PC=%d\n", pc);
+                return;
         }
         next = ir[pc];
     }

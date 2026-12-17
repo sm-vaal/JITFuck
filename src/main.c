@@ -39,13 +39,12 @@ int main(void) {
     // Next, convert to IR. This includes optimizations.
     // Worst case, as many IR entries as brainfuck ops (no optimization) + IR_EXIT
     ir_op* ir = malloc((compact_len + 1) * sizeof(ir_op)); 
+
     size_t ir_n = bf2ir_safe(compact_len, file.ptr, ir);
 
     // print_ir(ir, ir_n);
 
     run_interpreted(ir);
-
-    
 
 }
 
