@@ -9,7 +9,6 @@
 //      3) turn into some IR (not truly necessary)
 
 
-
 // this code contains multiple different approaches for comment elimination:
 //      - naive scalar, byte by byte
 //      - lookup table scalar, which ALSO compacts

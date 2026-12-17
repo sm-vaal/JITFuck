@@ -14,7 +14,7 @@ typedef enum {
     IR_PUTC, // mem[cellptr] = putchar()
     IR_EXIT, // terminates the execution
 
-    // Extra: for optimization
+    // Extras: for optimization
     IR_CLEAR,  // mem[cellptr] = 0
     IR_SCAN,   // while (mem[cellptr] != 0) cellptr += imm
 } ir_opcode;
@@ -30,6 +30,7 @@ size_t bf2ir_safe(const size_t n, const char* restrict src, ir_op* restrict dst)
 size_t bf2ir_safe_noclear(const size_t n, const char* restrict src, ir_op* restrict dst);
 
 void run_interpreted(ir_op* ir);
+void run_interpreted_gotos(ir_op* ir);
 
 
 #endif
