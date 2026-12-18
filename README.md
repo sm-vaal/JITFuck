@@ -1,7 +1,7 @@
 # JITFUCK
 Jitfuck is a brainfuck parser, optimizer, JIT compiler and interpreter for `aarch64`.
 
-As per my benchmarks, it can run `mandelbrot.bf` in 0.78 seconds with minimal optimizations
+As per my benchmarks, it can run `mandelbrot.bf` in 0.78 seconds on an apple M1 with minimal optimizations
 on the brainfuck code.
 
 ## What is brainfuck?
