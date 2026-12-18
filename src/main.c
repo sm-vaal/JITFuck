@@ -110,6 +110,28 @@ int main(int argc, char** argv) {
                         n_inst, n_inst * sizeof(uint32_t));
             }
 
+            if (opts.dump_asm_path != NULL) {
+                FILE* out = fopen(opts.dump_asm_path, "wb");
+                if (out == NULL) {
+                    perror("fopen");
+                    munmap(compiled, buf_bytes);
+                    free(ir);
+                    return 1;
+                }
+                size_t written = fwrite(compiled, sizeof(uint32_t), n_inst, out);
+                fclose(out);
+                if (written != n_inst) {
+                    fprintf(stderr, "Failed to write full dump to '%s'\n", opts.dump_asm_path);
+                    munmap(compiled, buf_bytes);
+                    free(ir);
+                    return 1;
+                }
+                if (opts.verbose) {
+                    fprintf(stderr, "[jitfuck] dumped %zu bytes to %s\n",
+                            n_inst * sizeof(uint32_t), opts.dump_asm_path);
+                }
+            }
+
             if (mprotect(compiled, buf_bytes, PROT_READ | PROT_EXEC) == -1) {
                 perror("mprotect");
                 munmap(compiled, buf_bytes);

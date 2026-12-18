@@ -12,6 +12,7 @@ typedef enum {
 
 typedef struct {
     const char* filename;
+    const char* dump_asm_path;
     exec_mode_t mode;
     bool        verbose;
     bool        print_ir;
@@ -20,10 +21,7 @@ typedef struct {
     size_t      tape_size;
 } cli_options_t;
 
-// Parses argc/argv into opts. Returns 0 on success, non-zero on error.
 int parse_args(int argc, char** argv, cli_options_t* opts);
-
-// Prints Unix-style usage text to the given stream (stdout or stderr).
 void print_usage(const char* prog_name);
 
 #endif

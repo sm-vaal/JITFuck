@@ -12,7 +12,8 @@
 // Internal IDs for long-only flags without a short equivalent
 enum {
     OPT_PRINT_IR = 1000,
-    OPT_PURE
+    OPT_PURE,
+    OPT_DUMP_ASM
 };
 
 void print_usage(const char* prog_name) {
@@ -25,6 +26,7 @@ void print_usage(const char* prog_name) {
         "  -g, --interpret-gotos   Run with the computed-goto interpreter\n"
         "      --print-ir          Print the generated IR before executing\n"
         "      --pure              Disable IR optimizations\n"
+        "      --dump-asm <file>   Dump raw emitted ARM64 machine code to <file>\n"
         "  -t, --tape-size <N>     Set tape size in bytes (default: %d)\n"
         "  -h, --help              Show this help message and exit\n",
         prog_name, DEFAULT_TAPE_SIZE
@@ -33,13 +35,14 @@ void print_usage(const char* prog_name) {
 
 int parse_args(int argc, char** argv, cli_options_t* opts) {
     // Defaults
-    opts->filename  = NULL;
-    opts->mode      = MODE_JIT;
-    opts->verbose   = false;
-    opts->print_ir  = false;
-    opts->no_clear  = false;
-    opts->show_help = false;
-    opts->tape_size = DEFAULT_TAPE_SIZE;
+    opts->filename      = NULL;
+    opts->dump_asm_path = NULL;
+    opts->mode          = MODE_JIT;
+    opts->verbose       = false;
+    opts->print_ir      = false;
+    opts->no_clear      = false;
+    opts->show_help     = false;
+    opts->tape_size     = DEFAULT_TAPE_SIZE;
 
     static const struct option long_opts[] = {
         {"verbose",         no_argument,       NULL, 'v'},
@@ -47,6 +50,7 @@ int parse_args(int argc, char** argv, cli_options_t* opts) {
         {"interpret-gotos", no_argument,       NULL, 'g'},
         {"print-ir",        no_argument,       NULL, OPT_PRINT_IR},
         {"pure",            no_argument,       NULL, OPT_PURE},
+        {"dump-asm",        required_argument, NULL, OPT_DUMP_ASM},
         {"tape-size",       required_argument, NULL, 't'},
         {"help",            no_argument,       NULL, 'h'},
         {NULL, 0, NULL, 0}
@@ -73,6 +77,10 @@ int parse_args(int argc, char** argv, cli_options_t* opts) {
 
             case OPT_PURE:
                 opts->no_clear = true;
+                break;
+
+            case OPT_DUMP_ASM:
+                opts->dump_asm_path = optarg;
                 break;
 
             case 't': {
