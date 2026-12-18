@@ -189,99 +189,60 @@ size_t bf2ir_safe(const size_t n, const char* restrict src, ir_op* restrict dst)
     return dst_next;
 } 
 
-// same as above, but no idiom detections
+// completely pure, non optimizing
 size_t bf2ir_safe_pure(const size_t n, const char* restrict src, ir_op* restrict dst) {
-
     size_t dst_next = 0;
 
-    size_t  pc_stack[STACK_SIZE]; 
-    size_t  stack_top = 0;
-
-    int32_t   rep_op_n = 0;
-    ir_opcode pre_op   = IR_ADD;
+    size_t pc_stack[STACK_SIZE];
+    size_t stack_top = 0;
 
     for (size_t i = 0; i < n; i++) {
-        char c = src[i];
-
-        switch (c) {
+        switch (src[i]) {
             case '+':
-                if (pre_op == IR_ADD) {
-                    rep_op_n++;
-                } else {
-                    store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                    pre_op = IR_ADD;
-                    rep_op_n = 1;
-                }
+                dst[dst_next++] = (ir_op){IR_ADD, 1};
                 break;
 
             case '-':
-                if (pre_op == IR_ADD) {
-                    rep_op_n--;
-                } else {
-                    store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                    pre_op = IR_ADD;
-                    rep_op_n = -1;
-                }
+                dst[dst_next++] = (ir_op){IR_ADD, -1};
                 break;
 
             case '<':
-                if (pre_op == IR_MOVE) {
-                    rep_op_n--;
-                } else {
-                    store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                    pre_op = IR_MOVE;
-                    rep_op_n = -1;
-                }
+                dst[dst_next++] = (ir_op){IR_MOVE, -1};
                 break;
 
             case '>':
-                if (pre_op == IR_MOVE) {
-                    rep_op_n++;
-                } else {
-                    store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                    pre_op = IR_MOVE;
-                    rep_op_n = 1;
-                }
+                dst[dst_next++] = (ir_op){IR_MOVE, 1};
                 break;
-            
+
             case '.':
-                store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                rep_op_n = 1;
-                pre_op = IR_PUTC;
+                dst[dst_next++] = (ir_op){IR_PUTC, 1};
                 break;
 
             case ',':
-                store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-                rep_op_n = 1;
-                pre_op = IR_GETC;
+                dst[dst_next++] = (ir_op){IR_GETC, 1};
                 break;
 
             case '[':
-                store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-
                 if (stack_top >= STACK_SIZE) return 0;
-                pc_stack[stack_top] = dst_next; 
-                stack_top++;
-                pre_op = IR_JZ;
-                rep_op_n = 1;
+                pc_stack[stack_top++] = dst_next;
+                dst[dst_next++] = (ir_op){IR_JZ, 0};
                 break;
 
-            case ']':
-                store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
+            case ']': {
                 if (stack_top == 0) return 0;
-                stack_top--;
-                size_t start_pc = pc_stack[stack_top];
-                dst[start_pc].imm = dst_next + 1;
-                rep_op_n = start_pc + 1;
-                pre_op = IR_JNZ;             
+                size_t start_pc = pc_stack[--stack_top];
+                dst[start_pc].imm = (int32_t)(dst_next + 1);
+                dst[dst_next++] = (ir_op){IR_JNZ, (int32_t)(start_pc + 1)};
                 break;
+            }
 
             default:
                 return 0;
         }
     }
 
-    store_inc_nz(pre_op, rep_op_n, dst, &dst_next);
-    store_inc_nz(IR_EXIT, 1, dst, &dst_next);
+    if (stack_top != 0) return 0;
+
+    dst[dst_next++] = (ir_op){IR_EXIT, 1};
     return dst_next;
-} 
+}

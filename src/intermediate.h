@@ -27,7 +27,7 @@ typedef struct {
 void print_ir(ir_op *ir, size_t n);
 
 size_t bf2ir_safe(const size_t n, const char* restrict src, ir_op* restrict dst);
-size_t bf2ir_safe_noclear(const size_t n, const char* restrict src, ir_op* restrict dst);
+size_t bf2ir_safe_pure(const size_t n, const char* restrict src, ir_op* restrict dst);
 
 void run_interpreted(ir_op* ir);
 void run_interpreted_gotos(ir_op* ir);
