@@ -4,6 +4,8 @@ Jitfuck is a brainfuck parser, optimizer, JIT compiler and interpreter for `aarc
 As per my benchmarks, it can run `mandelbrot.bf` in 0.78 seconds on an apple M1 with minimal optimizations
 on the brainfuck code.
 
+Deactivating the optimizations and using an interpreter makes it run in 11.72 seconds. The optimize+JIT grants a **15x improvement over a naive approach**.
+
 ## What is brainfuck?
 For those who don't know, it's a turing complete language that basically acts as a turing machine(ish).
 
