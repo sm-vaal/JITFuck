@@ -1,1 +1,0 @@
-/usr/bin/cc -Wl,--dependency-file=CMakeFiles/jitfuck.dir/link.d CMakeFiles/jitfuck.dir/src/main.c.o -o jitfuck
