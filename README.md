@@ -40,6 +40,17 @@ NASTY lookup table tricks) it's about 6x faster than a scalar approach.
 
 Again, just done for learning. Nobody needs their comment-stripping to take 3ms instead of 20ms.
 
+## Optimizations
+The optimizations done to the brainfuck code are:
+
+- [x] run-length encoding (`++++` = `IR_ADD(4)`, `---+` = `IR_ADD(-3)` ...)
+- [x] local algebraic simplification (`>><<` = nothing, `++++----` = nothing...)
+- [x] CLEAR idiom fusion: converts `[+]` or `[-]` into `IR_SET(0)` directly
+- [x] SCAN idiom fusion: converts `[>]` or `[<<]` into `IR_SCAN(imm)` to find a zero
+
+The backlog, for now, is:
+- [ ] fusing multiply/copy loops (`[->>+<<]`, `[->+++<]`) into `madd`
+
 # Usage
 ### Building
 If you have any interest in using this, I'm about 100% sure you know how to build a cmake project.
